@@ -95,7 +95,7 @@ tg.onEvent("themeChanged", () => {
 });
 
 
-const API_BASE_URL = "http://myawesomeproject.runasp.net";
+const API_BASE_URL = "https://myawesomeproject.runasp.net";
 
 // Send Telegram user information to backend
 document
