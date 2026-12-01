@@ -93,3 +93,67 @@ tg.onEvent("viewportChanged", () => {
 tg.onEvent("themeChanged", () => {
     renderProperties("theme", tg.themeParams);
 });
+
+
+const API_BASE_URL = "http://myawesomeproject.runasp.net";
+
+// Send Telegram user information to backend
+document
+    .getElementById("sendToApi")
+    .addEventListener("click", async () => {
+
+        const status = document.getElementById("apiStatus");
+        const responseElement = document.getElementById("apiResponse");
+
+        if (!user) {
+            status.textContent = "Telegram user not available";
+            return;
+        }
+
+        const userData = {
+            telegramUserId: user.id,
+            firstName: user.first_name,
+            lastName: user.last_name ?? null,
+            username: user.username ?? null,
+            languageCode: user.language_code ?? null,
+            isPremium: user.is_premium ?? false,
+            photoUrl: user.photo_url ?? null
+        };
+
+        try {
+            status.textContent = "Sending request...";
+
+            const response = await fetch(
+                `${API_BASE_URL}/api/profile/echo`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(userData)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `HTTP Error: ${response.status}`
+                );
+            }
+
+            const result = await response.json();
+
+            status.textContent = "Successfully connected!";
+
+            responseElement.textContent =
+                JSON.stringify(result, null, 4);
+
+        } catch (error) {
+            status.textContent = "Connection failed";
+
+            responseElement.textContent = error.message;
+
+            console.error(error);
+        }
+    });
