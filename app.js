@@ -105,26 +105,20 @@ document
         const status = document.getElementById("apiStatus");
         const responseElement = document.getElementById("apiResponse");
 
-        if (!user) {
-            status.textContent = "Telegram user not available";
-            return;
-        }
-
-        const userData = {
-            telegramUserId: user.id,
-            firstName: user.first_name,
-            lastName: user.last_name ?? null,
-            username: user.username ?? null,
-            languageCode: user.language_code ?? null,
-            isPremium: user.is_premium ?? false,
-            photoUrl: user.photo_url ?? null
-        };
-
         try {
-            status.textContent = "Sending request...";
+            status.textContent = "Authenticating...";
+
+            // Get original Telegram initialization data.
+            const initData = Telegram.WebApp.initData;
+
+            if (!initData) {
+                throw new Error(
+                    "Telegram initialization data is unavailable."
+                );
+            }
 
             const response = await fetch(
-                `${API_BASE_URL}/api/profile/echo`,
+                `${API_BASE_URL}/api/auth/telegram`,
                 {
                     method: "POST",
 
@@ -132,25 +126,28 @@ document
                         "Content-Type": "application/json"
                     },
 
-                    body: JSON.stringify(userData)
+                    body: JSON.stringify({
+                        initData: initData
+                    })
                 }
             );
 
+            const result = await response.json();
+
             if (!response.ok) {
                 throw new Error(
-                    `HTTP Error: ${response.status}`
+                    result.message || "Authentication failed."
                 );
             }
 
-            const result = await response.json();
+            status.textContent = "Authenticated successfully!";
 
-            status.textContent = "Successfully connected!";
-
+            // Display verified information returned by backend.
             responseElement.textContent =
                 JSON.stringify(result, null, 4);
 
         } catch (error) {
-            status.textContent = "Connection failed";
+            status.textContent = "Authentication failed";
 
             responseElement.textContent = error.message;
 
